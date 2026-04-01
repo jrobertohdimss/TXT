@@ -1,0 +1,149 @@
+{
+  "jose.hernandezdia@imss.gob.mx": {
+    "nombre": "Jose Roberto Hernandez Diaz",
+    "hash": "$2b$12$.cJbYj7Av/nyjlcNOEKdMeGWKWXLGbQju1IAubRG8IG1az8oDf4lO",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "alberto.garciame@imss.gob.mx": {
+    "nombre": "Alberto Garcia",
+    "hash": "$2b$12$C8uUTVR99gf5mOeJyJt.Q.hi2mEIXSy87Ftl7uRw/MWPLeHye24k6",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "amayrany.vazquez@imss.gob.mx": {
+    "nombre": "AMAYRANY VAZQUEZ PALAFOX",
+    "hash": "$2b$12$Gok.KDfrf1Lyvlhdae1bg.oyJCFh7ZgYZyjwblU9MbMIV1ZEkvf0q",
+    "es_admin": false,
+    "micros": [
+      3
+    ]
+  },
+  "angel.cuevas@imss.gob.mx": {
+    "nombre": "angelino  bernal del castillo",
+    "hash": "$2b$12$LSMi/gjx34tpgQCpATBfrOp2/gTPjGO1lofTrqueOGqpsTpmjVHoe",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "isbeidy.leana@imss.gob.mx": {
+    "nombre": "ISBEIDY LEANA OCAMPO",
+    "hash": "$2b$12$loiRQB1kcxqLtcExMhYQNu5nXAyhrZReCjEOMrWufCbRThawpS/C6",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "alejandra.fernandezh@imss.gob.mx": {
+    "nombre": "Alejandra Karina Fernández Hernández",
+    "hash": "$2b$12$BwOYFEmyd2dtgVgbJQbOkuNWWW61rCODpe7zzGYwrQX9461ggJ1ba",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "sergio.guerreror@imss.gob.mx": {
+    "nombre": "sergio guerrero ramirez",
+    "hash": "$2b$12$hfbktXWNNI46ZGuqqzjiFeD/oTXNuo3H1SXuvPN9mQBwY2WXiVZz2",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  },
+  "alma.razo@imss.gob.mx": {
+    "nombre": "ALMA ARACELI RAZO ALARCON",
+    "hash": "$2b$12$rKny902EUkl58fwNv35g..Bi4cN7itAECJ6Nbtao77I56CYJ1EjRi",
+    "es_admin": false,
+    "micros": [
+      5
+    ]
+  },
+  "shirley.ramirez@imss.gob.mx": {
+    "nombre": "Shirley Ramirez Castor",
+    "hash": "$2b$12$JRRCE0U1ocp/JtEebQp8n.a9BYjIrtJgNybC6lXHqH7LrwSQa8A/u",
+    "es_admin": false,
+    "micros": [
+      1
+    ]
+  },
+  "german.tapia@imss.gob.mx": {
+    "nombre": "GERMAN TAPIA VILLALBA",
+    "hash": "$2b$12$My8WsXt7CVX2rAOUE9aFouo.rG1mcxx8Wz49X53tvYf/2Zq3MzDAG",
+    "es_admin": false,
+    "micros": [
+      5
+    ]
+  },
+  "gerardo.riverab@imss.com.mx": {
+    "nombre": "Gerardo Gabriel Rivera Baron",
+    "hash": "$2b$12$inB/rM1sAk0IZB3P5pjmge242ZtkLseW/t33JPzMiROdeZN6yyFKS",
+    "es_admin": false,
+    "micros": [
+      3
+    ]
+  },
+  "adriel.rivera@imss.gob.mx": {
+    "nombre": "Adriel Rivera Alcantara",
+    "hash": "$2b$12$gr0bM3MOgT14Am2VAff/ButY.AfgYSxXQyWg6Gp2ymEPCJAyAwfMW",
+    "es_admin": false,
+    "micros": [
+      4
+    ]
+  },
+  "miguel.alvarez@imss.gob.mx": {
+    "nombre": "Miguel Alvarez Rodriguez",
+    "hash": "$2b$12$X0yfwzpkjEzuf7uABkRPWeVPtssdgrRAUFHSHtii2p9yPdE.vm9ji",
+    "es_admin": false,
+    "micros": [
+      7
+    ]
+  },
+  "alan.torrest@imss.gob.mx": {
+    "nombre": "Alan Uriel Torres Toledo",
+    "hash": "$2b$12$3189K5JxG/h/4dhRWDrOE.zauEraIjNomnYysRLwusZpWPMp/zRii",
+    "es_admin": true,
+    "micros": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      7
+    ]
+  }
+}

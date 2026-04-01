@@ -1,0 +1,22 @@
+{
+  "nombre_archivo": "micros.xlsx",
+  "cargado_en": "2026-03-17T16:32:07.344089-06:00",
+  "cargado_por": "jose.hernandezdia@imss.gob.mx",
+  "total_filas": 248,
+  "micros_en_excel": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "7"
+  ],
+  "filas_por_micro": {
+    "4": 28,
+    "2": 86,
+    "3": 24,
+    "1": 97,
+    "5": 10,
+    "7": 3
+  }
+}

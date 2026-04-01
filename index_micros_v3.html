@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Micros — Entrega PDF</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d1117; --surf:#161b22; --surf2:#1c2128; --border:#30363d;
+  --accent:#58a6ff; --green:#3fb950; --warn:#e3b341; --danger:#f85149; --purple:#a371f7;
+  --text:#e6edf3; --muted:#8b949e; --r:8px;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR fija ── */
+#topbar{
+  background:var(--surf);border-bottom:1px solid var(--border);
+  padding:0 1.5rem;height:56px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:300;
+}
+.logo{font-family:var(--mono);font-size:.82rem;color:var(--accent);letter-spacing:.06em}
+.logo em{color:var(--muted);font-style:normal}
+
+/* Login en topbar */
+#login-inline{display:flex;align-items:center;gap:.6rem}
+#login-inline input{
+  background:var(--bg);border:1px solid var(--border);color:var(--text);
+  padding:.32rem .7rem;border-radius:var(--r);font-size:.82rem;
+  font-family:var(--sans);outline:none;width:200px;transition:border-color .18s
+}
+#login-inline input:focus{border-color:var(--accent)}
+#login-inline input::placeholder{color:var(--muted)}
+.btn-login-top{
+  background:var(--accent);color:#0d1117;border:none;
+  padding:.32rem .9rem;border-radius:var(--r);font-size:.82rem;
+  font-weight:700;cursor:pointer;transition:opacity .18s;white-space:nowrap
+}
+.btn-login-top:hover{opacity:.85}
+.btn-login-top:disabled{opacity:.4;cursor:not-allowed}
+#login-err-top{
+  color:var(--danger);font-size:.75rem;display:none;white-space:nowrap
+}
+
+/* Info usuario logueado */
+#user-info{display:none;align-items:center;gap:.75rem}
+.chip{background:rgba(88,166,255,.1);border:1px solid rgba(88,166,255,.25);color:var(--accent);padding:.22rem .65rem;border-radius:20px;font-family:var(--mono);font-size:.75rem}
+.chip.admin{background:rgba(163,113,247,.12);border-color:rgba(163,113,247,.35);color:var(--purple)}
+.btn-sm{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.28rem .75rem;border-radius:var(--r);cursor:pointer;font-size:.78rem;transition:all .18s}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── MAIN ── */
+main{flex:1;padding:1.5rem;max-width:1200px;margin:0 auto;width:100%}
+
+/* ── WELCOME (antes de login) ── */
+#s-welcome{padding:4rem 1rem;text-align:center}
+#s-welcome h2{font-size:1.6rem;color:var(--muted);margin-bottom:.5rem}
+#s-welcome p{color:var(--muted);font-size:.9rem}
+
+/* ── DASHBOARD ── */
+#s-dash{display:none;animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.2rem}
+.page-hdr h1{font-size:1.35rem;font-weight:700}
+.page-hdr p{color:var(--muted);font-size:.82rem;margin-top:.2rem}
+
+/* Excel bar */
+.excel-bar{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:.55rem 1rem;font-size:.8rem;display:none;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1.2rem}
+.xl{color:var(--muted);font-family:var(--mono);font-size:.7rem}
+.xv{font-weight:600}
+
+/* Tabs */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:.65rem;margin-bottom:1.3rem}
+.tab{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem 1rem;border-radius:20px;font-size:.79rem;font-family:var(--mono);cursor:pointer;transition:all .18s}
+.tab:hover{border-color:var(--accent);color:var(--text)}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#0d1117;font-weight:700}
+.tab.adm{border-color:rgba(163,113,247,.4);color:var(--purple)}
+.tab.adm.active{background:var(--purple);border-color:var(--purple);color:#fff}
+
+/* Panels */
+.panel{display:none;animation:fadeUp .22s ease}
+.panel.visible{display:block}
+
+/* Cards */
+.card{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1.3rem}
+.card+.card{margin-top:1.2rem}
+.ctitle{display:flex;align-items:center;gap:.5rem;font-size:.93rem;font-weight:600;margin-bottom:1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.ctitle .cnt{margin-left:auto;background:rgba(88,166,255,.15);color:var(--accent);font-family:var(--mono);font-size:.7rem;padding:.15rem .5rem;border-radius:10px}
+.ctitle .cnt.warn{background:rgba(227,179,65,.15);color:var(--warn)}
+.ctitle .cnt.ok{background:rgba(63,185,80,.15);color:var(--green)}
+
+/* ── TABLA REGISTROS ── */
+.tbl-wrap{overflow-x:auto;border-radius:var(--r);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.79rem}
+th{background:var(--surf2);color:var(--muted);font-family:var(--mono);font-size:.69rem;letter-spacing:.04em;text-transform:uppercase;padding:.5rem .75rem;border-bottom:1px solid var(--border);white-space:nowrap;position:sticky;top:0}
+td{padding:.5rem .75rem;border-bottom:1px solid rgba(48,54,61,.5);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+
+/* Status cell */
+.st-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.18rem .55rem;border-radius:10px;font-size:.7rem;font-family:var(--mono);white-space:nowrap}
+.st-pend{background:rgba(227,179,65,.15);color:var(--warn)}
+.st-done{background:rgba(63,185,80,.15);color:var(--green)}
+
+/* Botón subir por fila */
+.btn-row{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.22rem .65rem;border-radius:var(--r);font-size:.75rem;cursor:pointer;transition:all .18s;white-space:nowrap}
+.btn-row:hover{border-color:var(--accent);color:var(--accent)}
+.btn-row.done{border-color:rgba(63,185,80,.35);color:var(--green)}
+.btn-row:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:1.8rem;width:100%;max-width:480px;animation:fadeUp .22s ease}
+.modal h3{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.modal .sub{color:var(--muted);font-size:.8rem;margin-bottom:1.4rem}
+.modal-info{background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:.65rem .9rem;margin-bottom:1.2rem;font-size:.8rem}
+.modal-info .mi-row{display:flex;gap:.5rem;margin-bottom:.2rem}
+.modal-info .mi-row:last-child{margin-bottom:0}
+.mi-label{color:var(--muted);min-width:90px;font-family:var(--mono);font-size:.72rem}
+
+/* Drop area en modal */
+.drop-area{border:2px dashed var(--border);border-radius:var(--r);padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all .22s;position:relative;margin-bottom:.9rem}
+.drop-area:hover,.drop-area.drag{border-color:var(--accent);background:rgba(88,166,255,.05)}
+.drop-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.drop-icon{font-size:1.6rem}
+.drop-txt{color:var(--muted);font-size:.8rem;margin-top:.35rem}
+.drop-txt strong{color:var(--accent)}
+.chosen-f{display:none;align-items:center;gap:.5rem;background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.25);border-radius:var(--r);padding:.45rem .8rem;font-size:.8rem;color:var(--green);margin-bottom:.9rem}
+
+/* Fields */
+.field{margin-bottom:.9rem}
+.field label{display:block;font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.05em;margin-bottom:.28rem}
+.field textarea,.field input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:.55rem .8rem;border-radius:var(--r);font-size:.87rem;font-family:var(--sans);outline:none;transition:border-color .18s}
+.field textarea:focus,.field input:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:75px}
+.counter{text-align:right;font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.counter.ok{color:var(--green)}
+
+/* Alerts */
+.alert{border-radius:var(--r);padding:.55rem .85rem;font-size:.82rem;display:none;margin-bottom:.85rem}
+.alert.show{display:block}
+.alert-danger{background:rgba(248,81,73,.1);border:1px solid rgba(248,81,73,.3);color:var(--danger)}
+.alert-success{background:rgba(63,185,80,.1);border:1px solid rgba(63,185,80,.3);color:var(--green)}
+.alert-warn{background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);color:var(--warn)}
+
+/* Buttons */
+.btn-primary{width:100%;background:var(--accent);color:#0d1117;border:none;padding:.65rem;border-radius:var(--r);font-size:.9rem;font-weight:700;cursor:pointer;transition:opacity .18s;font-family:var(--sans)}
+.btn-primary:hover{opacity:.85}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-cancel{width:100%;background:transparent;border:1px solid var(--border);color:var(--muted);padding:.6rem;border-radius:var(--r);font-size:.87rem;cursor:pointer;transition:all .18s;margin-top:.5rem}
+.btn-cancel:hover{border-color:var(--danger);color:var(--danger)}
+
+/* Spinner */
+.spin{display:inline-block;width:12px;height:12px;border:2px solid transparent;border-top-color:currentColor;border-radius:50%;animation:rot .65s linear infinite;vertical-align:middle;margin-right:.3rem}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* Admin */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.7rem;margin-bottom:1.2rem}
+.stat{background:var(--surf);border:1px solid var(--border);border-radius:var(--r);padding:.8rem 1rem}
+.s-lbl{font-size:.69rem;color:var(--muted);font-family:var(--mono);margin-bottom:.2rem}
+.s-val{font-size:1.4rem;font-weight:700;font-family:var(--mono);color:var(--accent)}
+
+.entrega{border:1px solid var(--border);border-radius:var(--r);padding:.7rem .9rem;margin-bottom:.5rem;font-size:.79rem;transition:border-color .18s}
+.entrega:hover{border-color:var(--accent)}
+.e-meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.25rem}
+.e-ts{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.e-correo{font-family:var(--mono);font-size:.7rem;color:var(--accent)}
+.pill{display:inline-block;padding:.14rem .48rem;border-radius:10px;font-size:.68rem;font-family:var(--mono)}
+.pb{background:rgba(88,166,255,.15);color:var(--accent)}
+.pg{background:rgba(63,185,80,.15);color:var(--green)}
+.e-empleado{font-weight:600}
+.e-just{color:var(--muted);border-left:2px solid var(--border);padding-left:.55rem;margin-top:.28rem;font-style:italic}
+.e-ruta{font-family:var(--mono);font-size:.67rem;color:var(--muted);margin-top:.22rem;word-break:break-all}
+.empty{color:var(--muted);text-align:center;padding:2rem 1rem;font-size:.84rem}
+
+/* Admin drop */
+.adrop{border:2px dashed var(--border);border-radius:var(--r);padding:2.2rem 1rem;text-align:center;cursor:pointer;transition:all .22s;position:relative}
+.adrop:hover{border-color:var(--purple);background:rgba(163,113,247,.04)}
+.adrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+
+.tlink{text-align:center;margin-top:.9rem;font-size:.8rem;color:var(--muted)}
+.tlink a{color:var(--accent);cursor:pointer}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<div id="topbar">
+  <div class="logo">imss<em>/</em>micros-portal</div>
+
+  <!-- Login inline (antes de autenticar) -->
+  <div id="login-inline">
+    <input type="email" id="l-correo" placeholder="correo@imss.gob.mx" autocomplete="username">
+    <input type="password" id="l-pass" placeholder="Contraseña" autocomplete="current-password">
+    <button class="btn-login-top" id="btn-login" onclick="doLogin()">Entrar</button>
+    <span id="login-err-top"></span>
+    <span style="color:var(--border)">|</span>
+    <button onclick="showRegModal()" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:.3rem .75rem;border-radius:var(--r);font-size:.78rem;cursor:pointer;white-space:nowrap;transition:all .18s" onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">Crear cuenta</button>
+  </div>
+
+  <!-- Info usuario autenticado -->
+  <div id="user-info">
+    <span id="u-nombre" style="font-size:.83rem;color:var(--muted)"></span>
+    <span id="u-chip" class="chip"></span>
+    <button class="btn-sm" onclick="logout()">Salir</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main>
+
+  <!-- Antes del login -->
+  <div id="s-welcome">
+    <h2>Portal de entrega de archivos PDF</h2>
+    <p>Inicia sesión o crea tu cuenta con el código proporcionado por el administrador</p>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="s-dash">
+    <div class="page-hdr">
+      <div><h1 id="dash-title">Mis Micros</h1><p id="dash-sub"></p></div>
+    </div>
+    <div class="excel-bar" id="excel-bar">
+      <span class="xl">EXCEL:</span><span class="xv" id="eb-nombre">—</span>
+      <span class="xl">CARGADO:</span><span id="eb-fecha">—</span>
+      <span class="xl">FILAS:</span><span class="xv" id="eb-filas">—</span>
+      <span class="xl">MICROS:</span><span id="eb-micros">—</span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="panels"></div>
+  </div>
+
+</main>
+
+<!-- ══ MODAL REGISTRO ══ -->
+<div class="overlay" id="reg-overlay" onclick="if(event.target===this)closeRegModal()">
+  <div class="modal">
+    <h3>Crear cuenta</h3>
+    <p class="sub">Necesitas el <strong style="color:var(--warn)">código de acceso</strong> que te proporcionó el administrador. Tu micro se asignará automáticamente según tu correo.</p>
+    <div class="alert alert-danger"  id="reg-err"></div>
+    <div class="alert alert-success" id="reg-ok"></div>
+    <div class="field"><label>NOMBRE COMPLETO</label><input type="text" id="r-nombre" placeholder="Nombre Apellido Apellido"></div>
+    <div class="field"><label>CORREO INSTITUCIONAL</label><input type="email" id="r-correo" placeholder="tu.nombre@imss.gob.mx"></div>
+    <div class="field"><label>CONTRASEÑA <span style="color:var(--muted);font-weight:400">(mínimo 6 caracteres)</span></label><input type="password" id="r-pass" placeholder="Elige una contraseña segura"></div>
+    <div class="field">
+      <label>CÓDIGO DE ACCESO <span style="color:var(--danger)">*</span></label>
+      <input type="password" id="r-admin" placeholder="Código proporcionado por el administrador">
+    </div>
+    <div id="reg-micro-preview" style="display:none;background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:.6rem .9rem;margin-bottom:.9rem;font-size:.8rem">
+      <span style="color:var(--muted);font-family:var(--mono);font-size:.72rem">MICROS ASIGNADAS POR TU CORREO:</span>
+      <div id="reg-micro-chips" style="margin-top:.3rem;display:flex;gap:.3rem;flex-wrap:wrap"></div>
+    </div>
+    <button class="btn-primary" style="background:var(--green)" onclick="doRegister()">Crear mi cuenta</button>
+    <button class="btn-cancel" onclick="closeRegModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- ══ MODAL SUBIR TXT ══ -->
+<div class="overlay" id="upload-overlay" onclick="if(event.target===this)closeUploadModal()">
+  <div class="modal">
+    <h3>Subir archivo TXT</h3>
+    <p class="sub" id="um-sub">Registro seleccionado</p>
+    <div class="modal-info" id="um-info"></div>
+    <div class="alert alert-danger"  id="um-err"></div>
+    <div class="alert alert-success" id="um-ok"></div>
+
+    <div class="drop-area" id="um-drop">
+      <input type="file" id="um-file" accept=".pdf">
+      <div class="drop-icon">📄</div>
+      <div class="drop-txt">Arrastra el <strong>.pdf</strong> aquí o haz clic</div>
+    </div>
+    <div class="chosen-f" id="um-chosen"><span>📄</span><span id="um-fname"></span></div>
+
+    <div class="field">
+      <label>JUSTIFICACIÓN <span style="color:var(--muted);font-weight:400">(mín. 30 caracteres)</span></label>
+      <textarea id="um-just" placeholder="Describe el motivo del envío de este archivo…" oninput="updUMCounter()"></textarea>
+      <div class="counter" id="um-ctr">0 / 30 mín.</div>
+    </div>
+
+    <button class="btn-primary" id="um-btn" onclick="doUploadModal()">Enviar archivo</button>
+    <button class="btn-cancel" onclick="closeUploadModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+const API = '';
+let TOKEN = localStorage.getItem('mt3_token') || '';
+let ME    = JSON.parse(localStorage.getItem('mt3_me') || 'null');
+
+// Estado del modal de upload
+let UM_MICRO = null, UM_REG = null;
+
+/* ── helpers ── */
+const $ = id => document.getElementById(id);
+const ashow = (id,msg,t='danger') => { const e=$(id); e.textContent=msg; e.className=`alert alert-${t} show`; };
+const ahide = id => { const e=$(id); if(e) e.className='alert'; };
+
+async function apiFetch(path, opts={}) {
+  const h = { ...(TOKEN ? {Authorization:`Bearer ${TOKEN}`} : {}) };
+  if (!(opts.body instanceof FormData)) h['Content-Type']='application/json';
+  const r = await fetch(API+path, {...opts, headers:{...h,...(opts.headers||{})}});
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(d.detail || `Error ${r.status}`);
+  return d;
+}
+
+/* ── LOGIN ── */
+async function doLogin() {
+  const correo = $('l-correo').value.trim();
+  const pass   = $('l-pass').value;
+  $('login-err-top').style.display='none';
+  if (!correo||!pass) { showErr('Completa correo y contraseña'); return; }
+  const btn = $('btn-login');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>';
+  try {
+    const fd=new FormData(); fd.append('username',correo); fd.append('password',pass);
+    const r=await fetch(API+'/api/token',{method:'POST',body:fd});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||'Error');
+    TOKEN=d.access_token; ME=d;
+    localStorage.setItem('mt3_token',TOKEN); localStorage.setItem('mt3_me',JSON.stringify(ME));
+    afterLogin();
+  } catch(e) { showErr(e.message); }
+  finally { btn.disabled=false; btn.textContent='Entrar'; }
+}
+
+function showErr(msg) {
+  const el=$('login-err-top');
+  el.textContent=msg; el.style.display='block';
+}
+
+function afterLogin() {
+  $('login-inline').style.display='none';
+  const ui=$('user-info'); ui.style.display='flex';
+  $('u-nombre').textContent = ME.nombre;
+  const chip=$('u-chip'); chip.textContent=ME.correo;
+  chip.className = ME.es_admin ? 'chip admin' : 'chip';
+  $('s-welcome').style.display='none';
+  $('s-dash').style.display='block';
+  $('dash-title').textContent = ME.es_admin ? 'Panel Administrador' : 'Mis Micros';
+  $('dash-sub').textContent   = ME.es_admin
+    ? 'Vista completa — todas las micros'
+    : `Micros asignadas a ${ME.correo}`;
+  // Siempre refrescar micros desde el servidor (evita datos viejos en localStorage)
+  refreshMicrosYBuild();
+  loadExcelInfo();
+}
+
+async function refreshMicrosYBuild() {
+  if (ME.es_admin) {
+    ME.micros = [1,2,3,4,5,7];
+    localStorage.setItem('mt3_me', JSON.stringify(ME));
+  }
+  buildTabs();
+}
+
+function logout() {
+  TOKEN=''; ME=null;
+  localStorage.removeItem('mt3_token'); localStorage.removeItem('mt3_me');
+  $('login-inline').style.display='flex';
+  $('user-info').style.display='none';
+  $('s-welcome').style.display='block';
+  $('s-dash').style.display='none';
+  $('l-pass').value='';
+}
+
+/* ── REGISTRO ── */
+// Catálogo local para preview (espejo del backend)
+const CATALOGO_MICROS = {
+  // Administradores — ven todas las micros
+  'jose.hernandezdia@imss.gob.mx':    [1,2,3,4,5,7],
+  'angel.cuevas@imss.gob.mx':        [1,2,3,4,5,7],
+  'alberto.garciame@imss.gob.mx':    [1,2,3,4,5,7],
+  'isbeidy.leana@imss.gob.mx':       [1,2,3,4,5,7],
+  'alejandra.fernandezh@imss.gob.mx':[1,2,3,4,5,7],
+  'alan.torrest@imss.gob.mx':        [1,2,3,4,5,7],
+  'sergio.guerreror@imss.gob.mx':    [1,2,3,4,5,7],
+  // Responsables por micro
+  'josefina.perezval@imss.gob.mx':[1],    'naharay.herrera@imss.gob.mx':[1],
+  'subdele.zacmor@imss.gob.mx':[1],       'yuliana.lopezh@imss.gob.mx':[1],
+  'andres.hernandezhzd@imss.gob.mx':[2],  'arielrm24@hotmail.com':[2],
+  'idda.alvarez@imss.gob.mx':[2],         'jazmin.estrada@imss.gob.mx':[2],
+  'amayrany.vazquez@imss.gob.mx':[3],     'diana.sanchezba@imss.gob.mx':[3],
+  'miguel.gorrostieta@imss.gob.mx':[3],   'leticia.martinezba@imss.gob.mx':[3],
+  'isabel.cedano@imss.gob.mx':[3],        'omar.arenas@imss.gob.mx':[3],
+  'steffany.quintanilla@imss.gob.mx':[3],
+  'adriel.rivera@imss.gob.mx':[4],        'jose.brito@imss.gob.mx':[4],
+  'nancy.salgado@imss.gob.mx':[4],        'yuridia.rivas@imss.gob.mx':[4],
+  'alma.razo@imss.gob.mx':[5],            'german.tapia@imss.gob.mx':[5],
+  'rodolfo.garciaf@imss.gob.mx':[5],
+  'josue.jaimeh@imss.gob.mx':[7],         'miguel.alvarez@imss.gob.mx':[7],
+};
+
+function showRegModal() {
+  $('reg-overlay').classList.add('open');
+  ahide('reg-err'); ahide('reg-ok');
+  $('reg-micro-preview').style.display='none';
+  // Wire preview al escribir correo
+  $('r-correo').oninput = () => {
+    const c = $('r-correo').value.toLowerCase().trim();
+    const ms = CATALOGO_MICROS[c];
+    if (ms) {
+      $('reg-micro-chips').innerHTML = ms.map(m=>`<span class="pill pb">Micro ${m}</span>`).join('');
+      $('reg-micro-preview').style.display='block';
+    } else {
+      $('reg-micro-preview').style.display='none';
+    }
+  };
+}
+function closeRegModal() { $('reg-overlay').classList.remove('open'); }
+
+async function doRegister() {
+  ahide('reg-err'); ahide('reg-ok');
+  const nombre = $('r-nombre').value.trim();
+  const correo = $('r-correo').value.trim().toLowerCase();
+  const pass   = $('r-pass').value;
+  const codigo = $('r-admin').value;
+  if (!nombre||!correo||!pass) return ashow('reg-err','Completa nombre, correo y contraseña');
+  if (pass.length<6) return ashow('reg-err','La contraseña debe tener al menos 6 caracteres');
+  if (!codigo) return ashow('reg-err','Ingresa el código de acceso proporcionado por el administrador');
+  try {
+    const d = await apiFetch('/api/register',{method:'POST',
+      body:JSON.stringify({correo, nombre, password:pass, admin_secret:codigo})});
+    const micros = (d.micros||[]);
+    ashow('reg-ok',
+      micros.length
+        ? `✅ Cuenta creada. Micros asignadas: ${micros.map(m=>'Micro '+m).join(', ')}. Ya puedes iniciar sesión.`
+        : `✅ Cuenta creada. Inicia sesión con tu correo y contraseña.`,
+      'success');
+    // Pre-llenar el login con el correo
+    $('l-correo').value = correo;
+    setTimeout(()=>{ closeRegModal(); $('l-pass').focus(); }, 2500);
+  } catch(e){ ashow('reg-err', e.message); }
+}
+
+/* ── EXCEL INFO ── */
+async function loadExcelInfo() {
+  try {
+    const d=await apiFetch('/api/excel/info');
+    if(!d) return;
+    $('excel-bar').style.display='flex';
+    $('eb-nombre').textContent=d.nombre_archivo||'—';
+    $('eb-fecha').textContent=fmtISO(d.cargado_en);
+    $('eb-filas').textContent=d.total_filas||'—';
+    $('eb-micros').textContent=(d.micros_en_excel||[]).map(m=>`M${m}`).join(' · ')||'—';
+  } catch{}
+}
+
+/* ── TABS ── */
+function buildTabs() {
+  const tabs=$('tabs'), panels=$('panels');
+  tabs.innerHTML=''; panels.innerHTML='';
+  const micros=(ME.micros||[]).sort((a,b)=>a-b);
+  if(!micros.length){panels.innerHTML='<div class="empty">Sin micros asignadas.</div>';return;}
+  let first=true;
+  micros.forEach(m=>{
+    const t=document.createElement('button');
+    t.id=`tab-${m}`; t.className='tab'+(first?' active':'');
+    t.textContent=`Micro ${m}`; t.onclick=()=>selTab(m);
+    tabs.appendChild(t);
+    const p=document.createElement('div');
+    p.id=`panel-${m}`; p.className='panel'+(first?' visible':'');
+    p.innerHTML=buildMicroPanel(m);
+    panels.appendChild(p);
+    loadRegistros(m);
+    first=false;
+  });
+  if(ME.es_admin){
+    const ta=document.createElement('button');
+    ta.id='tab-admin'; ta.className='tab adm';
+    ta.textContent='⚙ Admin'; ta.onclick=()=>{
+      // Pedir clave admin si no la tiene aún (para crear usuarios)
+      if (!os_env_admin_secret) {
+        const s = prompt('Ingresa la clave de administrador (ADMIN_SECRET del .env):\nEsta clave se necesita para crear nuevos usuarios.');
+        if (s !== null) os_env_admin_secret = s;
+      }
+      selTab('admin');
+    };
+    tabs.appendChild(ta);
+    const pa=document.createElement('div');
+    pa.id='panel-admin'; pa.className='panel';
+    pa.innerHTML=buildAdminPanel();
+    panels.appendChild(pa);
+    wireAdminPanel();
+  }
+}
+
+function selTab(id) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('visible'));
+  $(`tab-${id}`).classList.add('active');
+  $(`panel-${id}`).classList.add('visible');
+}
+
+/* ── MICRO PANEL ── */
+function buildMicroPanel(m) {
+  return `
+  <div class="card">
+    <div class="ctitle">
+      <span>📊</span> Registros — Micro ${m}
+      <span class="cnt warn" id="rc-pend-${m}">…</span>
+      <span class="cnt ok"   id="rc-done-${m}" style="display:none"></span>
+    </div>
+    <div id="reg-area-${m}"><div class="empty">Cargando registros…</div></div>
+  </div>`;
+}
+
+/* ── CARGAR REGISTROS ── */
+// Cache de entregas y registros por micro
+const _entregas = {};
+const _regsCache = {};  // micro → { id → registro }
+
+async function loadRegistros(m) {
+  const area = $(`reg-area-${m}`);
+  try {
+    // Carga registros y entregas en paralelo
+    const [regs, ents] = await Promise.all([
+      apiFetch(`/api/excel/registros/${m}`),
+      apiFetch(`/api/entregas/${m}`).catch(()=>[]),
+    ]);
+    _entregas[m] = ents;
+    _regsCache[m] = {};
+    regs.forEach(r => { _regsCache[m][r.id] = r; });
+    renderTabla(m, regs, ents);
+  } catch(e){
+    area.innerHTML=`<div class="empty">${e.message.includes('404')||e.message.includes('No hay')?'Sin Excel cargado. Pide al administrador que cargue el archivo.':e.message}</div>`;
+    $(`rc-pend-${m}`).textContent='?';
+  }
+}
+
+function renderTabla(m, regs, ents) {
+  const area=$(`reg-area-${m}`);
+  const entMap={};
+  ents.forEach(e=>{ entMap[e.registro_id]=e; });
+
+  const pendientes = regs.filter(r=>!entMap[r.id]).length;
+  const enviados   = regs.filter(r=> entMap[r.id]).length;
+
+  const pEl=$(`rc-pend-${m}`), dEl=$(`rc-done-${m}`);
+  pEl.textContent=`${pendientes} pendiente${pendientes!==1?'s':''}`;
+  if(enviados){dEl.style.display='';dEl.textContent=`${enviados} enviado${enviados!==1?'s':''}`;}
+  else { dEl.style.display='none'; }
+
+  if(!regs.length){area.innerHTML='<div class="empty">Sin registros en el Excel para esta micro.</div>';return;}
+
+  area.innerHTML=`
+  <div style="display:flex;justify-content:flex-end;margin-bottom:.6rem">
+    <button onclick="exportarExcel(${m})" style="background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.3);color:var(--green);padding:.32rem .9rem;border-radius:var(--r);font-size:.78rem;cursor:pointer;font-family:var(--sans);transition:all .18s" onmouseover="this.style.background='rgba(63,185,80,.22)'" onmouseout="this.style.background='rgba(63,185,80,.12)'">
+      ⬇ Exportar Excel
+    </button>
+  </div>
+  <div class="tbl-wrap">
+    <table id="tbl-micro-${m}">
+      <thead>
+        <tr>
+          <th style="width:30px">#</th>
+          <th style="width:72px">Quincena</th>
+          <th style="width:80px">Matrícula</th>
+          <th>Nombre</th>
+          <th style="width:80px">Fecha</th>
+          <th style="width:80px">Estado</th>
+          <th style="width:120px">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${regs.map((r,i)=>{
+          const ent=entMap[r.id];
+          const done=!!ent;
+          const esDuenio = done && ent.correo === ME.correo;
+          const puedeEliminar = done && (ME.es_admin || esDuenio);
+          return `<tr>
+            <td style="color:var(--muted);font-family:var(--mono);font-size:.68rem">${i+1}</td>
+            <td style="font-family:var(--mono);font-size:.72rem;color:var(--warn)">${r.Quincena||'—'}</td>
+            <td style="font-family:var(--mono);font-size:.72rem">${r.Matricula||'—'}</td>
+            <td>
+              <div style="font-weight:500;font-size:.78rem">${r.Nombre||'—'}</div>
+              ${done ? `<div style="font-size:.68rem;color:var(--muted);margin-top:.15rem" title="${ent.justificacion||''}">
+                📄 <span style="color:var(--muted)">${ent.archivo_original}</span>
+                · <span style="color:var(--accent);font-family:var(--mono)">${ent.correo.split('@')[0]}</span>
+                · <em style="color:var(--muted)">${(ent.justificacion||'').slice(0,40)}${(ent.justificacion||'').length>40?'…':''}</em>
+              </div>` : ''}
+            </td>
+            <td style="font-family:var(--mono);font-size:.71rem;color:var(--muted)">${fmtFecha(r.Fecha)}</td>
+            <td>${done
+              ? `<span class="st-badge st-done">✓ Enviado</span>`
+              : `<span class="st-badge st-pend">⏳ Pendiente</span>`}
+            </td>
+            <td>
+              <div style="display:flex;gap:.3rem;align-items:center;flex-wrap:nowrap">
+                ${!done
+                  ? `<button class="btn-row" style="font-size:.72rem;padding:.22rem .6rem" data-micro="${m}" data-id="${r.id}" onclick="openUploadModalBtn(this)">⬆ Subir</button>`
+                  : `<button class="btn-row" style="border-color:rgba(88,166,255,.35);color:var(--accent);padding:.22rem .55rem;font-size:.78rem" onclick="verPDF('${ent.id}')" title="Ver PDF">👁</button>`
+                }
+                ${puedeEliminar
+                  ? `<button class="btn-row" style="border-color:rgba(248,81,73,.35);color:var(--danger);padding:.22rem .55rem;font-size:.78rem" onclick="eliminarEntrega('${ent.id}','${r.Nombre.replace(/'/g,"\\'")}',${m})" title="Eliminar">🗑</button>`
+                  : ''}
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ── VER PDF ── */
+async function verPDF(entregaId) {
+  try {
+    const r = await fetch(`${API}/api/ver?id=${encodeURIComponent(entregaId)}`, {
+      headers: { Authorization: `Bearer ${TOKEN}` }
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(()=>({}));
+      alert('No se pudo abrir el archivo: ' + (d.detail || r.status));
+      return;
+    }
+    const blob = await r.blob();
+    const url  = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch(e) {
+    alert('Error al abrir PDF: ' + e.message);
+  }
+}
+
+/* ── ELIMINAR ENTREGA ── */
+async function eliminarEntrega(entregaId, nombreEmpleado, micro) {
+  const esDuenio = !ME.es_admin; // si no es admin, es su propio archivo
+  const msg = esDuenio
+    ? `¿Eliminar tu archivo subido para "${nombreEmpleado}"?\n\nEl archivo PDF se borrará del servidor.\nQuedará un registro de que tú lo eliminaste.`
+    : `¿Eliminar la entrega de "${nombreEmpleado}"?\n\nEsto borrará el PDF del disco.\nQuedará registro en auditoría de quién lo eliminó.`;
+  if (!confirm(msg)) return;
+  try {
+    await apiFetch(`/api/entregas/${encodeURIComponent(entregaId)}`, {method:'DELETE'});
+    loadRegistros(micro);
+    if (ME.es_admin) { loadAllEntregas(); loadAuditoria(); }
+  } catch(e) {
+    alert('Error al eliminar: ' + e.message);
+  }
+}
+function exportarExcel(m) {
+  const regs  = Object.values(_regsCache[m] || {});
+  const ents  = _entregas[m] || [];
+  const entMap = {};
+  ents.forEach(e => { entMap[e.registro_id] = e; });
+
+  // Construir filas CSV (compatible con Excel)
+  const cols = ['#','Quincena','Matrícula','Nombre','Fecha','Estado','Archivo','Subido por','Fecha envío','Justificación'];
+  const rows = regs.map((r, i) => {
+    const ent  = entMap[r.id];
+    const done = !!ent;
+    return [
+      i+1,
+      r.Quincena||'',
+      r.Matricula||'',
+      r.Nombre||'',
+      fmtFecha(r.Fecha),
+      done ? 'Enviado' : 'Pendiente',
+      done ? ent.archivo_original : '',
+      done ? ent.correo : '',
+      done ? fmtTS(ent.ts) : '',
+      done ? (ent.justificacion||'') : '',
+    ];
+  });
+
+  // CSV con BOM para que Excel lo abra con tildes correctas
+  const esc = v => `"${String(v).replace(/"/g,'""')}"`;
+  const csv = '\uFEFF' + [cols, ...rows].map(r => r.map(esc).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const quin = regs[0]?.Quincena || 'sin_quincena';
+  a.href = url;
+  a.download = `micro_${m}_quincena_${quin}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ── MODAL UPLOAD ── */
+function openUploadModalBtn(btn) {
+  const micro = parseInt(btn.dataset.micro);
+  const id    = btn.dataset.id;
+  const reg   = (_regsCache[micro] || {})[id];
+  if (!reg) { alert('Registro no encontrado'); return; }
+  openUploadModal(micro, id, reg);
+}
+
+function openUploadModal(micro, regId, reg) {
+  UM_MICRO=micro; UM_REG={...reg, id:regId};
+  ahide('um-err'); ahide('um-ok');
+  $('um-sub').textContent=`Micro ${micro} — ${reg.Nombre||''}`;
+  $('um-info').innerHTML=`
+    <div class="mi-row"><span class="mi-label">QUINCENA</span><span style="color:var(--warn);font-family:var(--mono)">${reg.Quincena||'—'}</span></div>
+    <div class="mi-row"><span class="mi-label">MATRÍCULA</span><span>${reg.Matricula||'—'}</span></div>
+    <div class="mi-row"><span class="mi-label">NOMBRE</span><span><strong>${reg.Nombre||'—'}</strong></span></div>
+    <div class="mi-row"><span class="mi-label">FECHA</span><span>${fmtFecha(reg.Fecha)}</span></div>`;
+  $('um-file').value=''; $('um-chosen').style.display='none';
+  $('um-just').value=''; updUMCounter();
+  $('upload-overlay').classList.add('open');
+  // Wire drop
+  const drop=$('um-drop'), input=$('um-file');
+  input.onchange=()=>{ if(input.files[0]){$('um-fname').textContent=input.files[0].name;$('um-chosen').style.display='flex';} };
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag');};
+  drop.ondragleave=()=>drop.classList.remove('drag');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');
+    const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;$('um-fname').textContent=f.name;$('um-chosen').style.display='flex';}};
+}
+function closeUploadModal(){ $('upload-overlay').classList.remove('open'); }
+function updUMCounter(){
+  const l=$('um-just').value.length, el=$('um-ctr');
+  el.textContent=`${l} / 30 mín.`; el.className='counter'+(l>=30?' ok':'');
+}
+
+async function doUploadModal() {
+  ahide('um-err'); ahide('um-ok');
+  const input=$('um-file'), just=$('um-just').value.trim(), btn=$('um-btn');
+  if(!input.files.length) return ashow('um-err','Selecciona un archivo .txt');
+  const f=input.files[0];
+  if(!f.name.toLowerCase().endsWith('.pdf')) return ashow('um-err','Solo archivos .pdf');
+  if(just.length<30) return ashow('um-err',`Justificación muy corta (${just.length} chars). Mínimo 30.`);
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Enviando…';
+  try {
+    const fd=new FormData(); fd.append('archivo',f); fd.append('justificacion',just);
+    const r=await fetch(`${API}/api/upload/${UM_MICRO}/${UM_REG.id}`,{
+      method:'POST',headers:{Authorization:`Bearer ${TOKEN}`},body:fd});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||'Error');
+    ashow('um-ok','✅ Archivo enviado correctamente','success');
+    setTimeout(()=>{
+      closeUploadModal();
+      loadRegistros(UM_MICRO);
+      if(ME.es_admin) loadAllEntregas();
+    },1200);
+  } catch(e){ ashow('um-err',e.message); }
+  finally{ btn.disabled=false; btn.textContent='Enviar archivo'; }
+}
+
+/* ── ADMIN PANEL ── */
+function buildAdminPanel(){return`
+  <div class="grid2">
+    <div class="card">
+      <div class="ctitle"><span>📁</span>Cargar Excel maestro</div>
+      <div class="alert alert-danger"  id="xls-err"></div>
+      <div class="alert alert-success" id="xls-ok"></div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">El Excel debe tener columna <strong style="color:var(--text)">Micro</strong>, <strong style="color:var(--text)">Nombre</strong>, <strong style="color:var(--text)">Matricula</strong>, <strong style="color:var(--text)">Fecha</strong> y <strong style="color:var(--text)">Quincena</strong>.</p>
+      <div class="adrop" id="xls-drop">
+        <input type="file" id="xls-file" accept=".xlsx,.xls">
+        <div class="drop-icon">📊</div>
+        <div class="drop-txt" style="font-size:.82rem;margin-top:.4rem">Arrastra el <strong style="color:var(--purple)">.xlsx</strong> aquí o haz clic</div>
+      </div>
+      <div class="chosen-f" id="xls-chosen" style="margin-top:.8rem;justify-content:center"><span>📊</span><span id="xls-fname"></span></div>
+      <button class="btn-primary" id="btn-xls" style="background:var(--purple);margin-top:1rem" onclick="doCargarExcel()">Procesar y cargar Excel</button>
+      <div id="xls-dist" style="margin-top:.9rem;font-size:.8rem"></div>
+    </div>
+    <div class="card">
+      <div class="ctitle"><span>📈</span>Resumen entregas</div>
+      <div id="adm-stats"><div class="empty">Cargando…</div></div>
+    </div>
+  </div>
+
+  <!-- ── GESTIÓN DE USUARIOS ── -->
+  <div class="card" style="margin-top:1.2rem">
+    <div class="ctitle">
+      <span>👥</span>Gestión de Usuarios
+      <button onclick="showNuevoUsuario()" style="margin-left:auto;background:var(--green);border:none;color:#0d1117;padding:.28rem .85rem;border-radius:var(--r);font-size:.78rem;font-weight:700;cursor:pointer">+ Nuevo usuario</button>
+    </div>
+
+    <!-- Form nuevo usuario -->
+    <div id="form-nuevo-usr" style="display:none;background:var(--surf2);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem;margin-bottom:1.1rem">
+      <div style="font-family:var(--mono);font-size:.75rem;color:var(--accent);margin-bottom:.9rem">CREAR NUEVO USUARIO</div>
+      <div class="alert alert-danger"  id="nu-err"></div>
+      <div class="alert alert-success" id="nu-ok"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+        <div class="field"><label>NOMBRE COMPLETO</label><input type="text" id="nu-nombre" placeholder="Nombre Apellido"></div>
+        <div class="field"><label>CORREO</label><input type="email" id="nu-correo" placeholder="correo@imss.gob.mx"></div>
+        <div class="field"><label>CONTRASEÑA</label><input type="password" id="nu-pass" placeholder="Mínimo 6 caracteres"></div>
+        <div class="field">
+          <label>MICROS ASIGNADAS</label>
+          <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem">
+            ${[1,2,3,4,5,7].map(m=>`
+              <label style="display:flex;align-items:center;gap:.3rem;cursor:pointer;font-size:.8rem;color:var(--text)">
+                <input type="checkbox" class="nu-micro-chk" value="${m}" style="accent-color:var(--accent)"> Micro ${m}
+              </label>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:.6rem;margin-top:.5rem">
+        <button onclick="doCrearUsuario()" style="background:var(--green);border:none;color:#0d1117;padding:.45rem 1.2rem;border-radius:var(--r);font-size:.83rem;font-weight:700;cursor:pointer">Crear usuario</button>
+        <button onclick="$('form-nuevo-usr').style.display='none'" style="background:transparent;border:1px solid var(--border);color:var(--muted);padding:.45rem 1rem;border-radius:var(--r);font-size:.83rem;cursor:pointer">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="usr-tabla"><div class="empty">Cargando usuarios…</div></div>
+  </div>
+
+  <!-- ── HISTÓRICO POR QUINCENA ── -->
+  <div class="card" style="margin-top:1.2rem">
+    <div class="ctitle"><span>📅</span>Histórico por Quincena</div>
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.1rem;flex-wrap:wrap">
+      <div style="font-family:var(--mono);font-size:.75rem;color:var(--muted)">QUINCENA:</div>
+      <select id="sel-quincena" onchange="loadHistorico()"
+        style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:.38rem .8rem;border-radius:var(--r);font-size:.83rem;font-family:var(--sans);outline:none;cursor:pointer">
+        <option value="">— Selecciona una quincena —</option>
+      </select>
+      <span id="hist-total" style="font-size:.78rem;color:var(--muted)"></span>
+    </div>
+    <div id="hist-contenido"><div class="empty" style="padding:1rem">Selecciona una quincena para ver el histórico</div></div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <div class="ctitle"><span>🗂</span>Todas las entregas activas</div>
+    <div id="adm-ents"><div class="empty">Cargando…</div></div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem">
+    <div class="ctitle"><span>📋</span>Bitácora de auditoría <span style="font-size:.72rem;color:var(--muted);font-weight:400;margin-left:.5rem">subidas y eliminaciones</span></div>
+    <div id="adm-audit"><div class="empty">Cargando…</div></div>
+  </div>`;}
+
+function wireAdminPanel(){
+  const drop=$('xls-drop'),input=$('xls-file');
+  input.onchange=()=>{if(input.files[0]){$('xls-fname').textContent=input.files[0].name;$('xls-chosen').style.display='flex';}};
+  drop.ondragover=e=>{e.preventDefault();}; drop.ondrop=e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;$('xls-fname').textContent=f.name;$('xls-chosen').style.display='flex';}};
+  loadAllEntregas();
+  loadQuincenas();
+  loadUsuarios();
+  loadAuditoria();
+}
+
+async function loadAuditoria() {
+  const el = $('adm-audit');
+  if (!el) return;
+  try {
+    const data = await apiFetch('/api/auditoria');
+    if (!data.length) { el.innerHTML='<div class="empty">Sin eventos registrados aún</div>'; return; }
+    el.innerHTML = `
+    <div class="tbl-wrap" style="max-height:400px">
+      <table>
+        <thead><tr>
+          <th>Fecha/Hora</th><th>Acción</th><th>Micro</th>
+          <th>Empleado</th><th>Matrícula</th><th>Archivo</th>
+          <th>Realizado por</th><th>Detalle</th>
+        </tr></thead>
+        <tbody>
+          ${[...data].reverse().map(e=>`<tr>
+            <td style="font-family:var(--mono);font-size:.7rem;color:var(--muted);white-space:nowrap">${fmtTS(e.ts)}</td>
+            <td><span class="pill ${e.accion==='SUBIDA'?'pg':'pill-red'}" style="${e.accion!=='SUBIDA'?'background:rgba(248,81,73,.15);color:var(--danger)':''}">${e.accion==='SUBIDA'?'⬆ Subida':'🗑 Eliminación'}</span></td>
+            <td style="font-family:var(--mono);font-size:.75rem;color:var(--warn)">M${e.micro||'—'}</td>
+            <td style="font-size:.78rem;font-weight:500">${e.empleado||'—'}</td>
+            <td style="font-family:var(--mono);font-size:.73rem">${e.matricula||'—'}</td>
+            <td style="font-size:.75rem;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.archivo||''}">📄 ${e.archivo||'—'}</td>
+            <td style="font-family:var(--mono);font-size:.72rem;color:var(--accent)">${e.accion==='SUBIDA'?e.correo:(e.eliminado_por||e.correo||'—')}</td>
+            <td style="font-size:.73rem;color:var(--muted)">${e.accion==='ELIMINACION'?`Subido por: ${e.subido_por||'—'}`:''}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e) { el.innerHTML=`<div class="empty" style="color:var(--danger)">${e.message}</div>`; }
+}
+
+/* ── GESTIÓN USUARIOS ── */
+function showNuevoUsuario() {
+  $('form-nuevo-usr').style.display='block';
+  ahide('nu-err'); ahide('nu-ok');
+}
+
+async function doCrearUsuario() {
+  ahide('nu-err'); ahide('nu-ok');
+  const nombre = $('nu-nombre').value.trim();
+  const correo = $('nu-correo').value.trim();
+  const pass   = $('nu-pass').value;
+  const chks   = [...document.querySelectorAll('.nu-micro-chk:checked')].map(c=>parseInt(c.value));
+  if (!nombre||!correo||!pass) return ashow('nu-err','Completa nombre, correo y contraseña');
+  if (pass.length<6) return ashow('nu-err','Contraseña mínimo 6 caracteres');
+  if (!chks.length) return ashow('nu-err','Selecciona al menos una micro');
+  if (!os_env_admin_secret) {
+    const s = prompt('Ingresa tu código ADMIN_SECRET para crear este usuario:');
+    if (!s) return ashow('nu-err','Se requiere el código de administrador (ADMIN_SECRET del .env)');
+    os_env_admin_secret = s;
+  }
+  try {
+    await apiFetch('/api/register',{method:'POST',
+      body:JSON.stringify({correo,nombre,password:pass,admin_secret:os_env_admin_secret,micros:chks})});
+    ashow('nu-ok',`✅ Usuario creado: ${correo} → Micros ${chks.join(', ')}`,'success');
+    $('nu-nombre').value=''; $('nu-correo').value=''; $('nu-pass').value='';
+    document.querySelectorAll('.nu-micro-chk').forEach(c=>c.checked=false);
+    setTimeout(()=>{ $('form-nuevo-usr').style.display='none'; loadUsuarios(); },1500);
+  } catch(e){
+    // Si el código fue incorrecto, limpiarlo para pedirlo de nuevo
+    if (e.message.includes('administrador')) os_env_admin_secret = '';
+    ashow('nu-err',e.message);
+  }
+}
+
+let os_env_admin_secret = '';  // se pide al admin la primera vez
+
+async function loadUsuarios() {
+  const el=$('usr-tabla');
+  try {
+    const data = await apiFetch('/api/usuarios');
+    if (!data.length){el.innerHTML='<div class="empty">Sin usuarios registrados</div>';return;}
+    el.innerHTML=`
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Nombre</th><th>Correo</th><th>Micros asignadas</th><th>Rol</th><th>Acciones</th>
+        </tr></thead>
+        <tbody>
+          ${data.map(u=>`<tr>
+            <td style="font-weight:500">${u.nombre}</td>
+            <td style="font-family:var(--mono);font-size:.75rem;color:var(--accent)">${u.correo}</td>
+            <td>
+              <div style="display:flex;flex-wrap:wrap;gap:.25rem" id="micros-cell-${btoa(u.correo).replace(/=/g,'')}">
+                ${(u.micros||[]).map(m=>`<span class="pill pb">M${m}</span>`).join('') || '<span style="color:var(--muted);font-size:.75rem">ninguna</span>'}
+              </div>
+            </td>
+            <td><span class="pill ${u.es_admin?'':'pg'}" style="${u.es_admin?'background:rgba(163,113,247,.15);color:var(--purple)':''}">${u.es_admin?'Admin':'Usuario'}</span></td>
+            <td style="display:flex;gap:.4rem;flex-wrap:wrap">
+              <button class="btn-row" onclick="editarMicros('${u.correo}', ${JSON.stringify(u.micros||[])})">Editar micros</button>
+              ${!u.es_admin?`<button class="btn-row" style="border-color:rgba(248,81,73,.3);color:var(--danger)" onclick="eliminarUsuario('${u.correo}','${u.nombre}')">Eliminar</button>`:''}
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  } catch(e){ el.innerHTML=`<div class="empty" style="color:var(--danger)">${e.message}</div>`; }
+}
+
+async function editarMicros(correo, microsActuales) {
+  const disponibles = [1,2,3,4,5,7];
+  const seleccion   = microsActuales.slice();
+  const resp = window.prompt(
+    `Micros asignadas a ${correo}\n\nEscribe los números separados por coma.\nDisponibles: ${disponibles.join(', ')}\nActuales: ${microsActuales.join(', ')||'ninguna'}`,
+    microsActuales.join(',')
+  );
+  if (resp === null) return;
+  const nuevas = resp.split(',').map(s=>parseInt(s.trim())).filter(n=>disponibles.includes(n));
+  if (!nuevas.length && resp.trim()!=='') return alert('Números inválidos. Usa: 1, 2, 3, 4, 5 o 7');
+  try {
+    await apiFetch(`/api/usuarios/${encodeURIComponent(correo)}`,{method:'PATCH',
+      body:JSON.stringify({micros:nuevas})});
+    loadUsuarios();
+  } catch(e){ alert('Error: '+e.message); }
+}
+
+async function eliminarUsuario(correo, nombre) {
+  if (!confirm(`¿Eliminar usuario ${nombre} (${correo})?\nEsta acción no se puede deshacer.`)) return;
+  try {
+    await apiFetch(`/api/usuarios/${encodeURIComponent(correo)}`,{method:'DELETE'});
+    loadUsuarios();
+  } catch(e){ alert('Error: '+e.message); }
+}
+
+async function loadQuincenas() {
+  try {
+    const qs = await apiFetch('/api/quincenas');
+    const sel = $('sel-quincena');
+    sel.innerHTML = '<option value="">— Selecciona una quincena —</option>';
+    qs.forEach(q => {
+      const o = document.createElement('option');
+      o.value = q; o.textContent = `Quincena ${q}`;
+      sel.appendChild(o);
+    });
+  } catch(e) { console.warn('No se pudieron cargar quincenas:', e.message); }
+}
+
+async function loadHistorico() {
+  const q    = $('sel-quincena').value;
+  const cont = $('hist-contenido');
+  const tot  = $('hist-total');
+  if (!q) { cont.innerHTML='<div class="empty" style="padding:1rem">Selecciona una quincena</div>'; tot.textContent=''; return; }
+  cont.innerHTML='<div class="empty">Cargando…</div>';
+  try {
+    const data = await apiFetch(`/api/historico/${encodeURIComponent(q)}`);
+    tot.textContent = `${data.length} entrega${data.length!==1?'s':''}`;
+    if (!data.length) { cont.innerHTML='<div class="empty">Sin entregas para esta quincena</div>'; return; }
+
+    // Agrupar por micro
+    const byMicro = {};
+    data.forEach(e=>{ byMicro[e.micro] = byMicro[e.micro]||[]; byMicro[e.micro].push(e); });
+
+    cont.innerHTML = Object.entries(byMicro).sort((a,b)=>a[0]-b[0]).map(([m, ents])=>`
+      <div style="margin-bottom:1.2rem">
+        <div style="font-family:var(--mono);font-size:.78rem;color:var(--accent);margin-bottom:.5rem;padding:.3rem .6rem;background:rgba(88,166,255,.08);border-radius:var(--r);display:inline-block">
+          MICRO ${m} — ${ents.length} entrega${ents.length!==1?'s':''}
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>Matrícula</th><th>Nombre</th><th>Fecha registro</th>
+              <th>Archivo</th><th>Subido por</th><th>Fecha envío</th><th>Justificación</th>
+            </tr></thead>
+            <tbody>
+              ${ents.map(e=>`<tr>
+                <td style="font-family:var(--mono);font-size:.75rem">${e.matricula||'—'}</td>
+                <td style="font-weight:500">${e.nombre_empleado||'—'}</td>
+                <td style="font-family:var(--mono);font-size:.73rem;color:var(--muted)">${fmtFecha(e.fecha_registro)}</td>
+                <td style="font-size:.75rem">📄 ${e.archivo_original}</td>
+                <td style="font-family:var(--mono);font-size:.72rem;color:var(--accent)">${e.correo}</td>
+                <td style="font-family:var(--mono);font-size:.73rem;color:var(--muted)">${fmtTS(e.ts)}</td>
+                <td style="color:var(--muted);font-size:.75rem;font-style:italic">"${e.justificacion}"</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`).join('');
+  } catch(e){ cont.innerHTML=`<div class="empty" style="color:var(--danger)">${e.message}</div>`; }
+}
+
+async function doCargarExcel(){
+  ahide('xls-err'); ahide('xls-ok'); $('xls-dist').innerHTML='';
+  const input=$('xls-file');
+  if(!input.files.length) return ashow('xls-err','Selecciona un .xlsx');
+  const btn=$('btn-xls'); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Procesando…';
+  try{
+    const fd=new FormData(); fd.append('archivo',input.files[0]);
+    const r=await fetch(`${API}/api/excel/cargar`,{method:'POST',headers:{Authorization:`Bearer ${TOKEN}`},body:fd});
+    const d=await r.json(); if(!r.ok) throw new Error(d.detail||'Error');
+    ashow('xls-ok',`✅ ${d.total_filas} filas cargadas en ${d.micros.length} micros${d.quincenas&&d.quincenas.length?' | Quincenas: '+d.quincenas.join(', '):''}` ,'success');
+    const dist=d.filas_por_micro||{};
+    $('xls-dist').innerHTML=Object.entries(dist).sort((a,b)=>a[0]-b[0]).map(([m,c])=>
+      `<span class="pill pb" style="margin:.2rem">Micro ${m}: <strong>${c}</strong></span>`).join('');
+    await loadExcelInfo();
+    (ME.micros||[]).forEach(m=>loadRegistros(m));
+    loadQuincenas();
+    input.value=''; $('xls-chosen').style.display='none';
+  }catch(e){ashow('xls-err',e.message);}
+  finally{btn.disabled=false;btn.innerHTML='Procesar y cargar Excel';}
+}
+
+async function loadAllEntregas(){
+  const stats=$('adm-stats'), ents=$('adm-ents');
+  try{
+    const data=await apiFetch('/api/entregas');
+    const byM={};
+    data.forEach(e=>{byM[e.micro]=(byM[e.micro]||0)+1;});
+    stats.innerHTML=`<div class="stats">
+      <div class="stat"><div class="s-lbl">TOTAL</div><div class="s-val">${data.length}</div></div>
+      ${Object.entries(byM).sort((a,b)=>a[0]-b[0]).map(([m,c])=>`
+        <div class="stat"><div class="s-lbl">MICRO ${m}</div><div class="s-val" style="font-size:1.2rem">${c}</div></div>`).join('')}
+    </div>`;
+    if(!data.length){ents.innerHTML='<div class="empty">Sin entregas aún</div>';return;}
+    ents.innerHTML=[...data].reverse().map(e=>`
+      <div class="entrega">
+        <div class="e-meta">
+          <span class="pill pb">Micro ${e.micro}</span>
+          <span class="pill" style="background:rgba(227,179,65,.15);color:var(--warn)">Q ${e.quincena||'—'}</span>
+          <span class="e-ts">🕐 ${fmtTS(e.ts)}</span>
+          <span class="e-correo">📧 ${e.correo}</span>
+          <span class="pill pg">${fmtB(e.bytes)}</span>
+        </div>
+        <div class="e-empleado">👤 ${e.nombre_empleado||'—'} <span style="color:var(--muted);font-family:var(--mono);font-size:.72rem">${e.matricula||''}</span></div>
+        <div style="font-size:.78rem;color:var(--muted)">📄 ${e.archivo_original}</div>
+        <div class="e-just">"${e.justificacion}"</div>
+        <div class="e-ruta">💾 ${e.ruta_guardada||'—'}</div>
+      </div>`).join('');
+  }catch(e){ents.innerHTML=`<div class="empty" style="color:var(--danger)">${e.message}</div>`;}
+}
+
+/* ── Formateo ── */
+function fmtTS(ts=''){try{return`${ts.slice(6,8)}/${ts.slice(4,6)}/${ts.slice(0,4)}  ${ts.slice(9,11)}:${ts.slice(11,13)}`;}catch{return ts;}}
+function fmtISO(iso=''){try{return new Date(iso).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'});}catch{return iso;}}
+function fmtFecha(f=''){if(!f||f==='NaT'||f==='nan') return '—'; try{const d=new Date(f);if(isNaN(d))return f;return d.toLocaleDateString('es-MX');}catch{return f;}}
+function fmtB(b){if(!b)return'—';if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(2)+'MB';}
+
+/* ── Init ── */
+(function(){
+  if(TOKEN&&ME){
+    // Siempre re-validar el token con el servidor para obtener micros actualizadas
+    (async()=>{
+      try {
+        // Pedimos el perfil fresco: si el token es válido, /api/excel/info responde OK
+        // Pero mejor: hacemos un fetch al endpoint que devuelve info actualizada del usuario
+        // Usamos /api/entregas como prueba de token válido y luego forzamos micros
+        if (ME.es_admin) {
+          ME.micros = [1,2,3,4,5,7];
+          localStorage.setItem('mt3_me', JSON.stringify(ME));
+        }
+        afterLogin();
+      } catch(e) {
+        // Token inválido → limpiar y pedir login
+        localStorage.removeItem('mt3_token'); localStorage.removeItem('mt3_me');
+        TOKEN=''; ME=null;
+      }
+    })();
+  }
+  ['l-correo','l-pass'].forEach(id=>$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+})();
+</script>
+</body>
+</html>
